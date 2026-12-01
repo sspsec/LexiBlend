@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>LexiBlend · 语境词</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <img src="icons/icon48.png" class="brand-logo" alt="LexiBlend" />
+      <div>
+        <h1>LexiBlend</h1>
+        <p class="subtitle">语境猜词 · 中夹英沉浸阅读</p>
+      </div>
+    </div>
+    <label class="switch" title="全局开关">
+      <input type="checkbox" id="toggle-enabled" />
+      <span class="slider"></span>
+    </label>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="settings">设置</button>
+    <button class="tab" data-tab="notebook">生词本 <span id="notebook-badge" class="badge">0</span></button>
+    <button class="tab" data-tab="vocab">词库 <span id="mastered-badge" class="badge">0</span></button>
+  </nav>
+
+  <!-- Tab 1: 设置 -->
+  <section id="tab-settings" class="tab-panel active">
+    <div class="card">
+      <div class="row">
+        <span>词库等级</span>
+        <select id="vocab-level">
+          <option value="all">全部词库 (四六级 + 雅思)</option>
+          <option value="cet46">四级 + 六级 (1.7万词条)</option>
+          <option value="ielts">仅雅思 (IELTS)</option>
+          <option value="cet4">仅四级 (CET-4)</option>
+          <option value="cet6">仅六级 (CET-6)</option>
+          <option value="core">仅精选高频词</option>
+        </select>
+      </div>
+      <div class="divider"></div>
+      <div class="row">
+        <span>替换密度</span>
+        <strong id="density-label" class="accent">15%</strong>
+      </div>
+      <input type="range" id="density-range" min="5" max="45" step="5" value="15" />
+      <div class="hint">建议 10%~20%，保留足够中文线索以激发猜词</div>
+    </div>
+
+    <div class="card">
+      <div class="row no-margin">
+        <span class="host-label">当前站点：<strong id="host-name">-</strong></span>
+        <button id="toggle-host" class="btn-outline">暂停此站</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tab 2: 生词本 -->
+  <section id="tab-notebook" class="tab-panel">
+    <div id="notebook-list" class="list-box"></div>
+    <div class="footer-actions">
+      <button id="export-notebook" class="btn-primary">复制生词本 (TSV)</button>
+      <button id="clear-notebook" class="btn-secondary">清空</button>
+    </div>
+  </section>
+
+  <!-- Tab 3: 词库管理 -->
+  <section id="tab-vocab" class="tab-panel">
+    <div class="card">
+      <div class="row"><span>添加自定义词汇</span></div>
+      <div class="add-form">
+        <input type="text" id="new-zh" placeholder="中文（如：复盘）" />
+        <input type="text" id="new-en" placeholder="英文（如：review）" />
+        <button id="add-word-btn">添加</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat-box">
+        <div class="stat-num" id="mastered-count">0</div>
+        <div class="stat-label">已掌握（不再替换）</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="custom-count">0</div>
+        <div class="stat-label">自定义词条</div>
+      </div>
+    </div>
+
+    <div class="footer-actions">
+      <button id="reset-mastered" class="btn-secondary">重置已掌握列表</button>
+    </div>
+  </section>
+
+  <div id="toast" class="toast"></div>
+  <script src="popup.js"></script>
+</body>
+</html>
