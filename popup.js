@@ -144,6 +144,28 @@ chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
       });
     });
 
+    document.getElementById("download-notebook").addEventListener("click", () => {
+      chrome.storage.local.get({ notebook: [] }, (data) => {
+        if (!data.notebook.length) {
+          showToast("生词本暂无内容");
+          return;
+        }
+        const csvEscape = (v) => `"${String(v || "").replace(/"/g, '""')}"`;
+        const lines = ["English,Chinese,Phonetic"];
+        for (const x of data.notebook) {
+          lines.push([csvEscape(x.en), csvEscape(x.zh), csvEscape(x.phonetic)].join(","));
+        }
+        const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `lexiblend-notebook-${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`已导出 ${data.notebook.length} 个生词`);
+      });
+    });
+
     document.getElementById("clear-notebook").addEventListener("click", () => {
       chrome.storage.local.set({ notebook: [] }, () => {
         renderNotebook([]);

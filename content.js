@@ -22,6 +22,37 @@
   let vocabCache = null;
   const usedWordsOnPage = new Set();
 
+  function isContextValid() {
+    try {
+      return (
+        typeof chrome !== "undefined" &&
+        Boolean(chrome.runtime && chrome.runtime.id && chrome.storage && chrome.storage.local)
+      );
+    } catch {
+      return false;
+    }
+  }
+
+  function safeStorageGet(keys, cb) {
+    if (!isContextValid()) return false;
+    try {
+      chrome.storage.local.get(keys, cb);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function safeStorageSet(obj, cb) {
+    if (!isContextValid()) return false;
+    try {
+      chrome.storage.local.set(obj, cb);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   function buildVocabMap() {
     if (vocabCache) return vocabCache;
     const masteredSet = new Set((state.mastered || []).map(w => w.toLowerCase()));
@@ -153,39 +184,65 @@
     tooltipEl.addEventListener("mouseleave", scheduleHideTooltip);
 
     tooltipEl.querySelector(".cv-btn-speak").addEventListener("click", (e) => {
+      e.preventDefault();
       e.stopPropagation();
-      if (activeSpan) speakWord(activeSpan.dataset.en);
+      const en = tooltipEl.dataset.en || activeSpan?.dataset.en;
+      if (en) speakWord(en);
     });
 
     tooltipEl.querySelector(".cv-btn-master").addEventListener("click", (e) => {
+      e.preventDefault();
       e.stopPropagation();
-      if (!activeSpan) return;
-      const en = activeSpan.dataset.en;
-      const zh = activeSpan.dataset.zh;
-      if (!state.mastered.includes(en)) {
-        state.mastered.push(en);
+      const en = tooltipEl.dataset.en || activeSpan?.dataset.en;
+      const zh = tooltipEl.dataset.zh || activeSpan?.dataset.zh;
+      if (!en) return;
+      const ok = safeStorageGet({ mastered: [], notebook: [] }, (res) => {
+        const list = Array.isArray(res.mastered) ? res.mastered : [];
+        if (!list.some((w) => w.toLowerCase() === en.toLowerCase())) {
+          list.push(en);
+        }
+        const nb = Array.isArray(res.notebook) ? res.notebook : [];
+        const nextNb = nb.filter((item) => (item.en || "").toLowerCase() !== en.toLowerCase());
+        state.mastered = list;
+        state.notebook = nextNb;
         vocabCache = null;
-        chrome.storage.local.set({ mastered: state.mastered });
+        safeStorageSet({ mastered: list, notebook: nextNb });
+      });
+      if (!ok) {
+        tooltipEl.querySelector(".cv-btn-master").textContent = "请刷新网页";
+        return;
       }
       document.querySelectorAll(`.cv-word[data-en="${CSS.escape(en)}"]`).forEach((el) => {
-        el.replaceWith(document.createTextNode(zh));
+        el.replaceWith(document.createTextNode(zh || en));
       });
       hideTooltip();
     });
 
     tooltipEl.querySelector(".cv-btn-save").addEventListener("click", (e) => {
+      e.preventDefault();
       e.stopPropagation();
-      if (!activeSpan) return;
-      const en = activeSpan.dataset.en;
-      const zh = activeSpan.dataset.zh;
-      const phonetic = activeSpan.dataset.phonetic || "";
-      if (!state.notebook.some((item) => item.en === en)) {
-        state.notebook.push({ en, zh, phonetic });
-        chrome.storage.local.set({ notebook: state.notebook });
-      }
+      const en = tooltipEl.dataset.en || activeSpan?.dataset.en;
+      const zh = tooltipEl.dataset.zh || activeSpan?.dataset.zh || "";
+      const phonetic = tooltipEl.dataset.phonetic || activeSpan?.dataset.phonetic || "";
+      if (!en) return;
+
       const btn = tooltipEl.querySelector(".cv-btn-save");
-      btn.textContent = "已加入 ✓";
-      setTimeout(() => { btn.textContent = "+ 生词本"; }, 1200);
+      const ok = safeStorageGet({ notebook: [] }, (res) => {
+        const list = Array.isArray(res.notebook) ? res.notebook : [];
+        if (!list.some((item) => (item.en || "").toLowerCase() === en.toLowerCase())) {
+          list.push({ en, zh, phonetic });
+          state.notebook = list;
+          safeStorageSet({ notebook: list }, () => {
+            btn.textContent = "已加入 ✓";
+          });
+        } else {
+          state.notebook = list;
+          btn.textContent = "已在生词本 ✓";
+        }
+      });
+      if (!ok) {
+        btn.textContent = "请刷新网页";
+      }
     });
 
     return tooltipEl;
@@ -217,27 +274,38 @@
     const dark = isDarkBackground();
     tip.classList.toggle("cv-dark", dark);
     document.documentElement.classList.toggle("cv-dark", dark);
-    tip.querySelector(".cv-tt-en").textContent = span.dataset.en;
-    tip.querySelector(".cv-tt-pos").textContent = span.dataset.phonetic || "";
-    tip.querySelector(".cv-tt-zh").textContent = span.dataset.zh;
+    const en = span.dataset.en || "";
+    const zh = span.dataset.zh || "";
+    const phonetic = span.dataset.phonetic || "";
+    tip.dataset.en = en;
+    tip.dataset.zh = zh;
+    tip.dataset.phonetic = phonetic;
+
+    tip.querySelector(".cv-tt-en").textContent = en;
+    tip.querySelector(".cv-tt-pos").textContent = phonetic;
+    tip.querySelector(".cv-tt-zh").textContent = zh;
+
+    const saveBtn = tip.querySelector(".cv-btn-save");
+    const saved = (state.notebook || []).some((item) => (item.en || "").toLowerCase() === en.toLowerCase());
+    saveBtn.textContent = saved ? "已在生词本 ✓" : "+ 生词本";
 
     const rect = span.getBoundingClientRect();
     tip.style.display = "block";
     const tipRect = tip.getBoundingClientRect();
     let left = rect.left;
-    let top = rect.bottom + 6;
+    let top = rect.bottom + 3;
     if (left + tipRect.width > window.innerWidth - 12) {
       left = window.innerWidth - tipRect.width - 12;
     }
     if (top + tipRect.height > window.innerHeight - 12) {
-      top = rect.top - tipRect.height - 6;
+      top = rect.top - tipRect.height - 3;
     }
     tip.style.left = `${Math.max(8, left)}px`;
     tip.style.top = `${Math.max(8, top)}px`;
   }
 
   function scheduleHideTooltip() {
-    hideTimer = setTimeout(hideTooltip, 180);
+    hideTimer = setTimeout(hideTooltip, 300);
   }
 
   function hideTooltip() {
@@ -346,6 +414,15 @@
     });
     observer.observe(document.body, { childList: true, subtree: true });
   }
+
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== "local") return;
+    if (changes.notebook) state.notebook = changes.notebook.newValue || [];
+    if (changes.mastered) {
+      state.mastered = changes.mastered.newValue || [];
+      vocabCache = null;
+    }
+  });
 
   chrome.storage.local.get(DEFAULT_SETTINGS, (res) => {
     state = { ...DEFAULT_SETTINGS, ...res };
