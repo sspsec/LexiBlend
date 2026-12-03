@@ -1,30 +1,24 @@
-# LexiBlend
+# LexiBlend · 语境词
 
-[English](README.md) | [简体中文](README_CN.md)
+[简体中文](README.md) | [English](README_EN.md)
 
-**LexiBlend** is a lightweight, privacy-first Chrome extension (Manifest V3) that blends English vocabulary into Chinese web pages so you can acquire words naturally through **contextual reasoning**.
+**LexiBlend（语境词）** 是一款极简、纯本地运行的 Chrome 浏览器扩展（Manifest V3）。它在你日常阅读中文网页时，按设定比例智能将部分词汇替换为英文，通过**上下文线索激发语境推理**，无痛加深单词记忆。
 
-## Before & After
+## 效果对比
 
-| Before | After (Dark Mode + Hover Tooltip) |
+| 开启前 | 开启后（自适应暗色主题 + 悬停卡片） |
 | :---: | :---: |
 | ![Before](docs/before.jpg) | ![After](docs/after.jpg) |
 
-## Why LexiBlend?
-Instead of memorizing isolated flashcards, LexiBlend selectively replaces a controlled percentage (default 15%) of Chinese words on the articles you already read with their English counterparts. Surrounding Chinese context guides your brain to infer meanings effortlessly—reinforcing long-term memory.
+## 核心特性
+- **内置四六级 + 雅思完整词库**：包含 **9,225** 条四级（CET-4）+ **8,547** 条六级（CET-6）+ **7,184** 条雅思（IELTS）精准词条，以及精选高频词库，支持随时切换。
+- **不破坏排版与代码**：自动跳过 `<code>`、`<pre>`、`<svg>`、`<figcaption>`、`<input>`、`<textarea>` 等区域，支持知乎、X、掘金等动态加载页面。
+- **双维度自适应黑夜主题**：跟随系统暗色模式及网页自身背景亮度，自动切换深浅磨砂悬停卡片与单词配色。
+- **真人发音 & 悬停卡片**：鼠标悬停即可查看原中文、词性，支持**真人美音朗读（离线自动切自然 TTS）**、一键 **`✓ 已掌握`**（以后不再替换）与 **`+ 生词本`**。
+- **单击核对**：点击网页里的英文词即可在「英文 ↔ 原中文」之间一键切换。
+- **完全本地离线**：零隐私上传、零数据收集。
 
-## Features
-- **Built-in CET-4, CET-6 & IELTS Wordlists**: 9,225 CET-4 + 8,547 CET-6 + 7,184 IELTS clean 2–4 character Chinese-to-English mappings, plus curated high-frequency words.
-- **Fast & Non-Intrusive**: Uses an O(N) prefix-Map scanner (skips `<code>`, `<pre>`, `<svg>`, `<figcaption>`, `<input>`, `<textarea>`) and supports dynamic SPAs via `MutationObserver`.
-- **Adaptive Dark / Light Theme**: Automatically adapts both inline highlights and the frosted-glass tooltip to your OS theme and the current webpage's background luminance.
-- **Natural Pronunciation & Interactive Tooltip**: Hover any highlighted word to see the original Chinese meaning, part of speech, **real-voice pronunciation (with natural TTS fallback)**, **Mark as Mastered (✓)**, and **Save to Notebook (+)**.
-- **Click to Toggle**: Click any blended English word to flip between English and the original Chinese in place.
-- **100% Local & Private**: Zero tracking, zero data collection.
-
-## Installation
-1. Clone or download this repository.
-2. Open `chrome://extensions/` in Chrome and enable **Developer mode**.
-3. Click **Load unpacked** and select the repository folder.
-
-## License
-MIT
+## 安装方式
+1. 下载或克隆本仓库到本地。
+2. 打开 Chrome 地址栏 `chrome://extensions/`，开启右上角 **开发者模式**。
+3. 点击 **加载已解压的扩展程序**，选择本项目文件夹即可使用。
