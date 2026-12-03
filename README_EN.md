@@ -26,5 +26,8 @@ Instead of memorizing isolated flashcards, LexiBlend selectively replaces a cont
 2. Open `chrome://extensions/` in Chrome and enable **Developer mode**.
 3. Click **Load unpacked** and select the repository folder.
 
+## Community
+- [LINUX DO](https://linux.do/) — Thanks to the LINUX DO community for support and feedback.
+
 ## License
 MIT
