@@ -4,11 +4,11 @@
 
 **LexiBlend** is a lightweight, privacy-first Chrome extension (Manifest V3) that blends English vocabulary into Chinese web pages so you can acquire words naturally through **contextual reasoning**.
 
-## Before & After
+## Preview
 
-| Before | After (Dark Mode + Hover Tooltip) |
+| Inline Hover Card (Notion Style) | Extension Popup |
 | :---: | :---: |
-| ![Before](docs/before.jpg) | ![After](docs/after.jpg) |
+| ![Hover Card](docs/after.jpg) | ![Popup](docs/popup.png) |
 
 ## Why LexiBlend?
 Instead of memorizing isolated flashcards, LexiBlend selectively replaces a controlled percentage (default 15%) of Chinese words on the articles you already read with their English counterparts. Surrounding Chinese context guides your brain to infer meanings effortlessly—reinforcing long-term memory.
